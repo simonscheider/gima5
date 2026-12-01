@@ -23,7 +23,7 @@ foaf:name "Johann Wolfgang von Goethe";
 dbp-ont:birthDate 	   "1749-08-28^^xsd:date";
 dbp-ont:deathPlace dbp:Weimar ;
 dbp-ont:deathDate 	   "1832-03-22^^xsd:date";
-dbp-ont:thumbnail <https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Goethe_%28Stieler_1828%29.jpg/195px-Goethe_%28Stieler_1828%29.jpg>;
+dbp-ont:thumbnail <https://upload.wikimedia.org/wikipedia/commons/0/0e/Goethe_%28Stieler_1828%29.jpg>;
 dbp-ont:spouse dbp:Christiane_Vulpius .
 dbp:Christiane_Vulpius foaf:name "Christiane Vulpius".
 
