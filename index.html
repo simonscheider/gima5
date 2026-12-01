@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset=utf-8 />
+	<title>Linked Biography</title>
+	<!-- A client for displaying questions (SPARQL queries) about some person and retrieving and displaying answers from a SPARQL endpoint-->
+	
+	<!--Loading the Leaflet library--> 	
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+	  <!-- Make sure you put this AFTER Leaflet's CSS -->
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+	
+	<!--Loading JQuery (a generally useful JS library)-->	
+	<link rel="stylesheet" href="http://code.jquery.com/ui/1.11.1/themes/smoothness/jquery-ui.css">
+	<script src="http://code.jquery.com/jquery-1.10.2.min.js"></script>	
+	<script src="http://code.jquery.com/ui/1.10.3/jquery-ui.min.js"></script>	
+	
+	<link rel="stylesheet" href="style.css"><!--A stylesheet for this client-->	
+	<script src="bundle.js"></script> <!--The controller of everything-->
+	
+
+</head>
+
+<script>
+//Here starts the code that needs to be modified by you to pose questions to your RDF dataset (see instructions)
+
+$(document).ready(function () {
+/**
+List of questions about some person (SPARQL queries together with common prefixes) posed to your RDF data file. 
+**/
+
+//This is the Web address where your RDF data file to be queried is located
+//(needs to be edited by you!)
+var datasource = "<https://simonscheider.github.io/gima5/rdf/biography.ttl>"
+
+
+
+//Do not modify this
+setDataSource(datasource);
+
+//The list of used prefixes. Add only what you actually use in all your queries below. Note that if you use a prefix abbreviation that does not appear here, your query will not work.
+// (may need to be edited by you!)
+var prefixes = [];
+prefixes.push({
+	"prefix":"maps",
+	"uri": "http://www.geographicknowledge.de/vocab/maps#"
+	});
+prefixes.push({
+	"prefix":"rdfs",
+	"uri": "http://www.w3.org/2000/01/rdf-schema#"
+	});
+prefixes.push({
+	"prefix":"dct",
+	"uri": "http://purl.org/dc/terms/"
+	});
+prefixes.push({
+	"prefix":"dc",
+	"uri": "http://purl.org/dc/elements/1.1/"
+	});
+prefixes.push({
+	"prefix":"foaf",
+	"uri": "http://xmlns.com/foaf/0.1/"
+	});
+prefixes.push({
+	"prefix":"xsd",
+	"uri": "http://www.w3.org/2001/XMLSchema#"
+	});
+prefixes.push({
+	"prefix":"geo",
+	"uri": "http://www.opengis.net/ont/geosparql#"
+	});
+prefixes.push({
+	"prefix":"wgs84",
+	"uri": "http://www.w3.org/2003/01/geo/wgs84_pos#"
+	});
+prefixes.push({
+	"prefix":"geo-1-0",
+	"uri": "http://www.opengis.net/ont/geosparql/1.0#"
+	});
+prefixes.push({	
+	"prefix":"dbp",
+	"uri": "http://dbpedia.org/resource/"
+	});
+prefixes.push({	
+	"prefix":"dbp-ont",
+	"uri": "http://dbpedia.org/ontology/"
+	});
+
+
+//Do not modify this
+setPrefixes(prefixes);
+
+//The URI address of the person of your biography (needs to be edited by you!)
+var person_URI = "dbp:Johann_Wolfgang_von_Goethe";
+
+//Do not modify this
+setPerson(person_URI);
+
+//Retrieves an image (?person_picurl) and the name (?name) of this person. Modify this query if in your data set, you use other properties to link name/picture to the person
+var about = "SELECT DISTINCT * WHERE {?person foaf:name ?name . ?person dbp-ont:thumbnail ?person_picurl.  FILTER(?person = "+person_URI+")}";
+
+//Do not modify this
+setAbout(about)
+
+//These are your questions about this person.
+// To make this work: the first result variable contains the answers to your question (?person, ?place, ?work, ...), ?name should denote its name, and ?geometry its spatial WKT literal (may be POINT or POLYGON). Always use ?name to display names and ?geometry to display geometries (is automatically parsed)
+//(needs to be edited by you!)
+var queries = [];
+queries.push({"sparql" : "SELECT "+
+"?place ?geometry ?name "+
+"WHERE {"+
+"dbp:Johann_Wolfgang_von_Goethe dbp-ont:birthPlace ?place . ?place rdfs:label ?name . ?place wgs84:geometry ?geometry . "+
+"}", 
+"question" : "Where was Johann Wolfgang von Goethe born?"});
+queries.push({"sparql" : "SELECT "+
+"?place ?geometry ?name "+
+"WHERE {"+
+"dbp:Johann_Wolfgang_von_Goethe dbp-ont:deathPlace ?place . ?place rdfs:label ?name . ?place wgs84:geometry ?geometry . "+   
+"}", 
+"question" : "Where did Johann Wolfgang von Goethe die?"});
+queries.push({"sparql" : "SELECT "+
+"?work ?name "+
+"WHERE {"+
+"?work dbp-ont:author dbp:Johann_Wolfgang_von_Goethe  . ?work rdfs:label ?name .  "+
+"}", 
+"question" : "What are his most popular works?"});
+queries.push({"sparql" : "SELECT "+
+"?place ?geometry ?name "+
+"WHERE {"+
+"dbp:Italian_Journey dc:coverage ?place  . ?place rdfs:label ?name . ?place wgs84:geometry ?geometry . "+
+"}", 
+"question" : "Which places did Goethe come across in his 'Italian Journey'?"});
+
+//Do not modify this
+setQueries(queries);
+});
+</script>
+
+<body>
+		<div id="navBar">
+			<div id="nav_title">
+				Linked Biography of <div id="person"></div>			
+			</div>	
+			<img id="img_person" src="" ></img>		
+		<div id='source'> Source: <br></div>
+		</div>
+		
+		
+		
+		<div id="Mapcontainer">		
+		</div>
+		
+		<div id="QuestionAnswer">
+			Question: <img id="img_next" title="Next question" src="next.png" ></img>
+			<div id="Question">			 
+			</div>
+			<div id="AnswerTable">				
+					<div style="width: 100%; height: 20px; overflow: hidden; padding: 12px">
+					Answers (<a id ="resultsnumber">0</a>): 
+					</div>
+					<div id="result" style="width : 100%">
+					</div>
+				
+			</div>
+		</div>		
+
+</body>
+</html>
